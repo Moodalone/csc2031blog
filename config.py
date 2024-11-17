@@ -1,15 +1,14 @@
 from flask import Flask, url_for
-from flask_admin import Admin
-from flask_admin.contrib.sqla import ModelView
-from flask_admin.menu import MenuLink
-import secrets
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
 from datetime import datetime
+from flask_admin import Admin
+from flask_admin.contrib.sqla import ModelView
+from flask_admin.menu import MenuLink
+import secrets
 
 app = Flask(__name__)
-
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = secrets.token_hex(16)
 
@@ -28,30 +27,32 @@ metadata = MetaData(
     }
 )
 
-db = SQLAlchemy(app)
+db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
 # DATABASE TABLES
 class Post(db.Model):
-    __tablename__ = 'posts'
+   __tablename__ = 'posts'
 
-    id = db.Column(db.Integer, primary_key=True)
-    userid = db.Column(db.Integer, db.ForeignKey('users.id'))
-    created = db.Column(db.DateTime, nullable=False)
-    title = db.Column(db.Text, nullable=False)
-    body = db.Column(db.Text, nullable=False)
-    user = db.relationship("User", back_populates="posts")
+   id = db.Column(db.Integer, primary_key=True)
+   userid = db.Column(db.Integer, db.ForeignKey('users.id'))
+   created = db.Column(db.DateTime, nullable=False)
+   title = db.Column(db.Text, nullable=False)
+   body = db.Column(db.Text, nullable=False)
+   user = db.relationship("User", back_populates="posts")
 
-    def __init__(self, title, body):
-        self.created = datetime.now()
-        self.title = title
-        self.body = body
+   def __init__(self, title, body):
+       self.created = datetime.now()
+       self.title = title
+       self.body = body
 
-    def update(self, title, body):
-        self.created = datetime.now()
-        self.title = title
-        self.body = body
-        db.session.commit()
+   def update(self, title, body):
+       self.created = datetime.now()
+       self.title = title
+       self.body = body
+       db.session.commit()
+
+
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -77,41 +78,40 @@ class User(db.Model):
         self.phone = phone
         self.password = password
 
+
+
 # DATABASE ADMINISTRATOR
 class MainIndexLink(MenuLink):
-     def get_url(self):
-         return url_for('index')
+    def get_url(self):
+        return url_for('index')
 
 
 class PostView(ModelView):
-    column_display_pk = True  # optional, but I like to see the IDs in the list
+    column_display_pk = True
     column_hide_backrefs = False
     column_list = ('id', 'userid', 'created', 'title', 'body', 'user')
+
+
 
 class UserView(ModelView):
     column_display_pk = True  # optional, but I like to see the IDs in the list
     column_hide_backrefs = False
     column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'posts')
 
+
+
 admin = Admin(app, name='DB Admin', template_mode='bootstrap4')
-admin._menu = admin._menu[1:]  # removes home tab
-admin.add_link(MainIndexLink(name='Home'))
+admin._menu = admin._menu[1:]
+admin.add_link(MainIndexLink(name='Home Page'))
 admin.add_view(PostView(Post, db.session))
 admin.add_view(UserView(User, db.session))
-
-
 
 # IMPORT BLUEPRINTS
 from accounts.views import accounts_bp
 from posts.views import posts_bp
 from security.views import security_bp
 
-
 # REGISTER BLUEPRINTS
 app.register_blueprint(accounts_bp)
-# REGISTER BLUEPRINTS
 app.register_blueprint(posts_bp)
-# REGISTER BLUEPRINTS
 app.register_blueprint(security_bp)
-
-

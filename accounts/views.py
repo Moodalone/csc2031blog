@@ -9,7 +9,6 @@ accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 @accounts_bp.route('/registration', methods=['GET', 'POST'])
 def registration():
     form = RegistrationForm()
-
     if form.validate_on_submit():
 
         if User.query.filter_by(email=form.email.data).first():
@@ -22,7 +21,6 @@ def registration():
                         phone=form.phone.data,
                         password=form.password.data,
                         )
-
         db.session.add(new_user)
         db.session.commit()
 

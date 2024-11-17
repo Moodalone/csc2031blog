@@ -5,6 +5,8 @@ itsdangerous
 Jinja2
 MarkupSafe
 Werkzeug
+SQLAlchemy
+
 
 # Flask Functionality Packages
 Flask-Login
