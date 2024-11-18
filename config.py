@@ -1,4 +1,5 @@
 from flask import Flask, url_for
+from flask_admin.theme import Bootstrap4Theme
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import MetaData
@@ -52,8 +53,6 @@ class Post(db.Model):
        self.body = body
        db.session.commit()
 
-
-
 class User(db.Model):
     __tablename__ = 'users'
 
@@ -78,6 +77,8 @@ class User(db.Model):
         self.phone = phone
         self.password = password
 
+    def verify_password(self, password):
+        return self.password == password  # Replace this with proper password hashing in production
 
 
 # DATABASE ADMINISTRATOR
@@ -100,7 +101,7 @@ class UserView(ModelView):
 
 
 
-admin = Admin(app, name='DB Admin', template_mode='bootstrap4')
+admin = Admin(app, name='DB Admin', theme=Bootstrap4Theme(fluid=True))
 admin._menu = admin._menu[1:]
 admin.add_link(MainIndexLink(name='Home Page'))
 admin.add_view(PostView(Post, db.session))
