@@ -8,8 +8,14 @@ from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.menu import MenuLink
 import secrets
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
-app = Flask(__name__)
+
+app = Flask(__name__, template_folder='templates')
+
+
+
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = secrets.token_hex(16)
 
@@ -17,6 +23,7 @@ app.config['SECRET_KEY'] = secrets.token_hex(16)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///csc2031blog.db'
 app.config['SQLALCHEMY_ECHO'] = True
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
 
 metadata = MetaData(
     naming_convention={
@@ -107,6 +114,15 @@ admin.add_link(MainIndexLink(name='Home Page'))
 admin.add_view(PostView(Post, db.session))
 admin.add_view(UserView(User, db.session))
 
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    storage_uri="memory://",  # Replace with a persistent file path if needed
+    app=app,
+    default_limits=["500 per day"]
+)
+
+
 # IMPORT BLUEPRINTS
 from accounts.views import accounts_bp
 from posts.views import posts_bp
@@ -116,3 +132,9 @@ from security.views import security_bp
 app.register_blueprint(accounts_bp)
 app.register_blueprint(posts_bp)
 app.register_blueprint(security_bp)
+
+# reCAPTCHA configuration
+app.config['RECAPTCHA_PUBLIC_KEY'] = '6LdgyVUqAAAAAOlpHkzRlx7dr2F0SYp3QTp5Mo96'
+app.config['RECAPTCHA_PRIVATE_KEY'] = '6LdgyVUqAAAAANmq8UrWlHqa4taLr7ZR8nJWh_Pd'
+app.config['RECAPTCHA_USE_SSL'] = False
+app.config['RECAPTCHA_OPTIONS'] = {'theme': 'light'}

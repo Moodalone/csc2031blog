@@ -5,5 +5,10 @@ from flask import render_template
 def index():
     return render_template('home/index.html')
 
+
+@app.errorhandler(429)
+def ratelimit_error(e):
+    return render_template('errors/rate_limit.html'), 429
+
 if __name__ == '__main__':
     app.run()
