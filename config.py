@@ -10,7 +10,7 @@ from flask_admin.menu import MenuLink
 import secrets
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-
+import pyotp
 
 app = Flask(__name__, template_folder='templates')
 
@@ -24,6 +24,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///csc2031blog.db'
 app.config['SQLALCHEMY_ECHO'] = True
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+# Flask-Admin configuration for fluid layout
+app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True
 
 metadata = MetaData(
     naming_convention={
@@ -65,7 +67,7 @@ class User(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
-    # User authentication information.
+    # User authentication information
     email = db.Column(db.String(100), nullable=False, unique=True)
     password = db.Column(db.String(100), nullable=False)
 
@@ -74,18 +76,31 @@ class User(db.Model):
     lastname = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(100), nullable=False)
 
-    # User posts
-    posts = db.relationship("Post", order_by=Post.id, back_populates="user")
+    # MFA information
+    mfa_key = db.Column(db.String(32), nullable=False, default=lambda: pyotp.random_base32())  # Generate random MFA key
+    mfa_enabled = db.Column(db.Boolean, nullable=False, default=False)
 
-    def __init__(self, email, firstname, lastname, phone, password):
+    # User posts
+    posts = db.relationship("Post", back_populates="user")
+
+    def __init__(self, email, firstname, lastname, phone, password, mfa_key='', mfa_enabled=False):
         self.email = email
         self.firstname = firstname
         self.lastname = lastname
         self.phone = phone
         self.password = password
+        self.mfa_key = mfa_key or pyotp.random_base32()
+        self.mfa_enabled = mfa_enabled
 
     def verify_password(self, password):
-        return self.password == password  # Replace this with proper password hashing in production
+        return self.password == password  # Replace with proper password hashing in production
+
+    def get_totp_uri(self):
+        return pyotp.totp.TOTP(self.mfa_key).provisioning_uri(self.email, issuer_name="CSC2031 Blog")
+
+    def verify_mfa(self, otp):
+        totp = pyotp.TOTP(self.mfa_key)
+        return totp.verify(otp)
 
 
 # DATABASE ADMINISTRATOR

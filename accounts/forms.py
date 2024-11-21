@@ -20,5 +20,6 @@ class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired()])
     password = PasswordField('Password', validators=[DataRequired()])
     recaptcha = RecaptchaField()  # Add reCAPTCHA field
+    mfa_pin = StringField('MFA PIN', validators=[DataRequired()])
     submit = SubmitField('Login')
 
