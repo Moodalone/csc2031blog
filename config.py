@@ -1,4 +1,4 @@
-from flask import Flask, url_for, redirect, flash, g
+from flask import Flask, url_for, redirect, flash, g, abort
 from flask_admin.theme import Bootstrap4Theme
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -12,6 +12,9 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import pyotp
 from flask_login import LoginManager, current_user
+from functools import wraps
+
+
 
 app = Flask(__name__, template_folder='templates')
 
@@ -104,7 +107,9 @@ class User(db.Model):
     # User posts
     posts = db.relationship("Post", back_populates="user")
 
-    def __init__(self, email, firstname, lastname, phone, password, mfa_key='', mfa_enabled=False):
+    role = db.Column(db.String(20), nullable=False, default='end_user')
+
+    def __init__(self, email, firstname, lastname, phone, password, mfa_key='', mfa_enabled=False, role='end_user'):
         self.email = email
         self.firstname = firstname
         self.lastname = lastname
@@ -112,7 +117,7 @@ class User(db.Model):
         self.password = password
         self.mfa_key = mfa_key or pyotp.random_base32()
         self.mfa_enabled = mfa_enabled
-
+        self.role = role
 
     # Flask-Login integration
     @property
@@ -143,6 +148,16 @@ class User(db.Model):
         return totp.verify(otp)
 
 
+def role_required(role):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if not current_user.is_authenticated or current_user.role != role:
+                abort(403)  # Forbidden
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+
 # DATABASE ADMINISTRATOR
 class MainIndexLink(MenuLink):
     def get_url(self):
@@ -151,20 +166,33 @@ class MainIndexLink(MenuLink):
 
 class SecureModelView(ModelView):
     def is_accessible(self):
-        # Restrict access to authenticated users
-        if current_user.is_authenticated:
+        """
+        Restrict access to authenticated users with the 'db_admin' role.
+        """
+        if current_user.is_authenticated and current_user.role == 'db_admin':
             return True
 
         # Only add the flash message once per request
         if not getattr(g, "flash_message_shown", False):
-            flash("You must log in to access the Admin Panel.", "danger")
+            if not current_user.is_authenticated:
+                flash("You must log in to access the Admin Panel.", "danger")
+            else:
+                flash("You do not have the required permissions to access the Admin Panel.", "danger")
             g.flash_message_shown = True  # Set the flag to avoid duplication
 
         return False
 
     def inaccessible_callback(self, name, **kwargs):
-        # Redirect to login page if not accessible
-        return redirect(url_for('accounts.login'))
+        """
+        Redirect users to appropriate page based on their authentication status.
+        """
+        if not current_user.is_authenticated:
+            # Redirect unauthenticated users to the login page
+            return redirect(url_for('accounts.login'))
+        else:
+            # Redirect authenticated users without proper role to the posts page
+            return redirect(url_for('posts.posts'))
+
 
 
 class PostView(SecureModelView):
@@ -176,7 +204,7 @@ class PostView(SecureModelView):
 class UserView(SecureModelView):
     column_display_pk = True  # optional, but I like to see the IDs in the list
     column_hide_backrefs = False
-    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'posts')
+    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone','role', 'posts')
 
 
 admin = Admin(app, name='DB Admin', theme=Bootstrap4Theme(fluid=True))

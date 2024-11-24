@@ -3,12 +3,15 @@ from config import db, Post
 from posts.forms import PostForm
 from sqlalchemy import desc
 from flask_login import current_user, login_required
+from config import role_required
+
 
 posts_bp = Blueprint('posts', __name__, template_folder='templates')
 
 
 @posts_bp.route('/posts')
 @login_required
+@role_required('end_user')
 def posts():
     # Fetch posts created by the logged-in user
     user_posts = Post.query.filter_by(userid=current_user.id).order_by(desc('id')).all()
@@ -17,6 +20,7 @@ def posts():
 
 @posts_bp.route('/create', methods=['GET', 'POST'])
 @login_required
+@role_required('end_user')
 def create():
     form = PostForm()
     if form.validate_on_submit():
@@ -31,6 +35,7 @@ def create():
 
 @posts_bp.route('/<int:id>/update', methods=['GET', 'POST'])
 @login_required
+@role_required('end_user')
 def update(id):
     # Query the post by ID
     post_to_update = Post.query.filter_by(id=id).first()
@@ -57,6 +62,7 @@ def update(id):
 
 @posts_bp.route('/<int:id>/delete')
 @login_required
+@role_required('end_user')
 def delete(id):
     post_to_delete = Post.query.filter_by(id=id).first()
 

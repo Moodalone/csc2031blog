@@ -1,33 +1,44 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
-    <h1>Login</h1>
+    <h1 class="text-center">Login</h1>
     <form method="POST">
-        <div class="bg-light border p-4">
+        <div class="bg-light border p-4 rounded shadow-sm">
             {{ form.csrf_token() }}
+            <!-- Flash messages for feedback -->
             {% for category, message in get_flashed_messages(with_categories=true) %}
-                <div class="alert alert-{{ category }}">
+                <div class="alert alert-{{ category }} text-center">
                     {{ message }}
                 </div>
             {% endfor %}
+            <!-- Email Input -->
             <div class="form-group">
-                {{ form.email.label }}
-                {{ form.email(class='form-control') }}
+                {{ form.email.label }}<span style="color: red">*</span>
+                {{ form.email(class='form-control', placeholder='Enter your email') }}
             </div>
+            <!-- Password Input -->
             <div class="form-group">
-                {{ form.password.label }}
-                {{ form.password(class='form-control') }}
+                {{ form.password.label }}<span style="color: red">*</span>
+                {{ form.password(class='form-control', placeholder='Enter your password') }}
             </div>
+            <!-- MFA PIN Input -->
+            <div class="form-group">
+                {{ form.mfa_pin.label }}<span style="color: red">*</span>
+                {{ form.mfa_pin(class='form-control', placeholder='Enter MFA PIN (if enabled)') }}
+            </div>
+            <!-- reCAPTCHA Input -->
             <div class="form-group">
                 {{ form.recaptcha.label }}
                 {{ form.recaptcha(class='form-control') }}
             </div>
+            <!-- Submit Button -->
             <div class="form-group">
-                {{ form.mfa_pin.label }}
-                {{ form.mfa_pin(class='form-control') }}
+                {{ form.submit(class='btn btn-primary btn-block') }}
             </div>
-            <div class="form-group">
-                {{ form.submit(class='btn btn-primary') }}
+            <!-- Additional Links -->
+            <div class="text-center mt-3">
+                <p>Don't have an account? <a href="{{ url_for('accounts.registration') }}">Register here</a>.</p>
+                <p>Forgot your password? <a href="{{ url_for('accounts.unlock') }}">Unlock your account</a>.</p>
             </div>
         </div>
     </form>

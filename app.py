@@ -1,4 +1,4 @@
-from config import app
+from config import app, role_required
 from flask import render_template
 
 
@@ -11,6 +11,10 @@ def index():
 def ratelimit_error(e):
     return render_template('errors/rate_limit.html'), 429
 
+@app.route('/admin-dashboard')
+@role_required('admin')
+def admin_dashboard():
+    return "Welcome to the admin dashboard!"
 
 
 if __name__ == '__main__':

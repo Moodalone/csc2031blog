@@ -68,26 +68,22 @@ def mfa_setup():
 def login():
     MAX_ATTEMPTS = 3
 
-    # Redirect authenticated users to the View Posts page
     if current_user.is_authenticated:
         flash("You are already logged in.", "info")
         return redirect(url_for('posts.posts'))
 
     form = LoginForm()
 
-    # Initialize session attempts if not already set
     if 'login_attempts' not in session:
         session['login_attempts'] = 0
 
-    # Check if the account is locked
     if session['login_attempts'] >= MAX_ATTEMPTS:
-        flash('Your account is locked due to too many failed login attempts. Please unlock your account.', 'danger')
+        flash('Your account is locked due to too many failed login attempts.', 'danger')
         return render_template('accounts/locked.html')
 
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
 
-        # Handle failed login
         if not user or not user.verify_password(form.password.data):
             session['login_attempts'] += 1
             remaining_attempts = MAX_ATTEMPTS - session['login_attempts']
@@ -97,19 +93,26 @@ def login():
                 flash('Your account is locked due to too many failed login attempts.', 'danger')
             return redirect(url_for('accounts.login'))
 
-        # If MFA is enabled, verify the MFA PIN
         if user.mfa_enabled:
             totp = pyotp.TOTP(user.mfa_key)
             if not totp.verify(form.mfa_pin.data):
                 flash('Invalid MFA PIN. Please try again.', 'danger')
                 return redirect(url_for('accounts.login'))
 
-        # Login the user (Flask-Login)
         login_user(user)
         flash('Successfully logged in!', 'success')
-        return redirect(url_for('posts.posts'))
+
+        # Redirect users based on role
+        if user.role == 'end_user':
+            return redirect(url_for('posts.posts'))
+        elif user.role == 'db_admin':
+            return redirect(url_for('admin.index'))
+        elif user.role == 'sec_admin':
+            return redirect(url_for('security.security'))
 
     return render_template('accounts/login.html', form=form)
+
+
 
 
 
