@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, flash, redirect, url_for, session,
 from accounts.forms import RegistrationForm, LoginForm
 from config import User, db, limiter
 import pyotp
+from flask_login import login_user, logout_user, current_user, login_required
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
@@ -112,8 +113,8 @@ def login():
                 flash('Invalid MFA PIN. Please try again.', 'danger')
                 return redirect(url_for('accounts.login'))
 
-        # Reset attempts on successful login
-        session['login_attempts'] = 0
+        # Login the user (Flask-Login)
+        login_user(user)
         flash('Successfully logged in!', 'success')
         return redirect(url_for('posts.posts'))
 
@@ -121,6 +122,11 @@ def login():
 
 
 
+@accounts_bp.route('/logout')
+def logout():
+    logout_user()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('accounts.login'))
 
 
 
@@ -134,5 +140,8 @@ def unlock():
 
 
 @accounts_bp.route('/account')
+@login_required  # Restrict access to authenticated users
 def account():
-    return render_template('accounts/account.html')
+    # Fetch the user's posts
+    user_posts = current_user.posts  # Fetch posts created by the user
+    return render_template('accounts/account.html', user=current_user, posts=user_posts)

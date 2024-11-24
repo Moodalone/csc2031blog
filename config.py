@@ -11,10 +11,9 @@ import secrets
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import pyotp
+from flask_login import LoginManager
 
 app = Flask(__name__, template_folder='templates')
-
-
 
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = secrets.token_hex(16)
@@ -29,38 +28,59 @@ app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True
 
 metadata = MetaData(
     naming_convention={
-    "ix": 'ix_%(column_0_label)s',
-    "uq": "uq_%(table_name)s_%(column_0_name)s",
-    "ck": "ck_%(table_name)s_%(constraint_name)s",
-    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
-    "pk": "pk_%(table_name)s"
+        "ix": 'ix_%(column_0_label)s',
+        "uq": "uq_%(table_name)s_%(column_0_name)s",
+        "ck": "ck_%(table_name)s_%(constraint_name)s",
+        "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+        "pk": "pk_%(table_name)s"
     }
 )
 
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
+# Initialize Login Manager
+login_manager = LoginManager()
+login_manager.init_app(app)
+
+# Redirect to login page if unauthorized access
+login_manager.login_view = "accounts.login"
+login_manager.login_message = "Please log in to access this page."
+login_manager.login_message_category = "info"
+
+
+# User Loader Function
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+
 # DATABASE TABLES
 class Post(db.Model):
-   __tablename__ = 'posts'
+    __tablename__ = 'posts'
 
-   id = db.Column(db.Integer, primary_key=True)
-   userid = db.Column(db.Integer, db.ForeignKey('users.id'))
-   created = db.Column(db.DateTime, nullable=False)
-   title = db.Column(db.Text, nullable=False)
-   body = db.Column(db.Text, nullable=False)
-   user = db.relationship("User", back_populates="posts")
+    id = db.Column(db.Integer, primary_key=True)
+    userid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)  # Foreign key must be non-nullable
+    created = db.Column(db.DateTime, nullable=False)
+    title = db.Column(db.Text, nullable=False)
+    body = db.Column(db.Text, nullable=False)
 
-   def __init__(self, title, body):
-       self.created = datetime.now()
-       self.title = title
-       self.body = body
+    # Relationship with User
+    user = db.relationship("User", back_populates="posts")
 
-   def update(self, title, body):
-       self.created = datetime.now()
-       self.title = title
-       self.body = body
-       db.session.commit()
+    def __init__(self, title, body, userid):
+        self.created = datetime.now()
+        self.title = title
+        self.body = body
+        self.userid = userid  # Assign user ID directly
+
+
+def update(self, title, body):
+    self.created = datetime.now()
+    self.title = title
+    self.body = body
+    db.session.commit()
+
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -92,9 +112,27 @@ class User(db.Model):
         self.mfa_key = mfa_key or pyotp.random_base32()
         self.mfa_enabled = mfa_enabled
 
+    # Flask-Login integration
+    @property
+    def is_authenticated(self):
+        return True
+
+    @property
+    def is_active(self):
+        return True
+
+    @property
+    def is_anonymous(self):
+        return False
+
+    def get_id(self):
+        return str(self.id)  # Flask-Login requires the ID to be a string
+
+    # Password verification
     def verify_password(self, password):
         return self.password == password  # Replace with proper password hashing in production
 
+    # MFA methods
     def get_totp_uri(self):
         return pyotp.totp.TOTP(self.mfa_key).provisioning_uri(self.email, issuer_name="CSC2031 Blog")
 
@@ -115,12 +153,10 @@ class PostView(ModelView):
     column_list = ('id', 'userid', 'created', 'title', 'body', 'user')
 
 
-
 class UserView(ModelView):
     column_display_pk = True  # optional, but I like to see the IDs in the list
     column_hide_backrefs = False
     column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'posts')
-
 
 
 admin = Admin(app, name='DB Admin', theme=Bootstrap4Theme(fluid=True))
@@ -129,14 +165,12 @@ admin.add_link(MainIndexLink(name='Home Page'))
 admin.add_view(PostView(Post, db.session))
 admin.add_view(UserView(User, db.session))
 
-
 limiter = Limiter(
     key_func=get_remote_address,
     storage_uri="memory://",  # Replace with a persistent file path if needed
     app=app,
     default_limits=["500 per day"]
 )
-
 
 # IMPORT BLUEPRINTS
 from accounts.views import accounts_bp

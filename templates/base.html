@@ -17,15 +17,17 @@
 </style>
 
 <section class="container-fluid p-3 my-3">
-
     <nav class="nav nav-pills flex-column flex-sm-row">
-
         <a class="nav-item nav-link" href="{{ url_for('index') }}">Home</a>
         <a class="nav-item nav-link" href="{{ url_for('accounts.registration') }}">Registration</a>
-        <a class="nav-item nav-link" href="{{ url_for('accounts.login') }}">Login</a>
-        <a class="nav-item nav-link" href="{{ url_for('accounts.account') }}">Account</a>
+        {% if current_user.is_authenticated %}
+            <a class="nav-item nav-link" href="{{ url_for('accounts.account') }}">Account</a>
+            <a class="nav-item nav-link" href="{{ url_for('accounts.logout') }}">Logout</a>
+        {% else %}
+            <a class="nav-item nav-link" href="{{ url_for('accounts.login') }}">Login</a>
+        {% endif %}
         <a class="nav-item nav-link" href="{{ url_for('posts.posts') }}">View Posts</a>
-        <a class="nav-item nav-link" href="{{ url_for('posts.create') }}">Create Posts</a>
+        <a class="nav-item nav-link" href="{{ url_for('posts.create') }}">Create Post</a>
         <a class="nav-item nav-link" href="{{ url_for('security.security') }}">Security</a>
         <a class="nav-item nav-link" href="http://127.0.0.1:5000/admin">DB Admin</a>
     </nav>
@@ -38,4 +40,5 @@
 </section>
 </body>
 </html>
+
 
