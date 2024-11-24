@@ -1,8 +1,10 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, session, request
 from accounts.forms import RegistrationForm, LoginForm
-from config import User, db, limiter
+from config import User, db, limiter, security_logger
 import pyotp
 from flask_login import login_user, logout_user, current_user, login_required
+from datetime import datetime
+
 
 accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
@@ -33,6 +35,15 @@ def registration():
         # Add and commit the new user to the database
         db.session.add(new_user)
         db.session.commit()
+
+        # Create a log entry for the user
+        new_user.create_log()
+
+        # Log the registration event
+        security_logger.info(
+            f"User Registration - Email: {new_user.email}, Role: {new_user.role}, IP: {request.remote_addr}"
+        )
+
 
         # Redirect to MFA setup page with MFA key
         flash('Account Created. Please set up MFA before logging in.', category='success')
@@ -78,6 +89,11 @@ def login():
         session['login_attempts'] = 0
 
     if session['login_attempts'] >= MAX_ATTEMPTS:
+        # Log maximum attempts reached
+        security_logger.warning(
+            f"Maximum Invalid Login Attempts Reached - Email: {form.email.data}, "
+            f"Attempts: {session['login_attempts']}, IP: {request.remote_addr}"
+        )
         flash('Your account is locked due to too many failed login attempts.', 'danger')
         return render_template('accounts/locked.html')
 
@@ -87,10 +103,18 @@ def login():
         if not user or not user.verify_password(form.password.data):
             session['login_attempts'] += 1
             remaining_attempts = MAX_ATTEMPTS - session['login_attempts']
+
+            # Log invalid login attempt
+            security_logger.warning(
+                f"Invalid Login Attempt - Email: {form.email.data}, Attempts: {session['login_attempts']}, IP: {request.remote_addr}"
+            )
+
+            # Flash messages for user feedback
             if remaining_attempts > 0:
                 flash(f'Invalid email or password. {remaining_attempts} attempts remaining.', 'danger')
             else:
                 flash('Your account is locked due to too many failed login attempts.', 'danger')
+
             return redirect(url_for('accounts.login'))
 
         if user.mfa_enabled:
@@ -98,6 +122,24 @@ def login():
             if not totp.verify(form.mfa_pin.data):
                 flash('Invalid MFA PIN. Please try again.', 'danger')
                 return redirect(url_for('accounts.login'))
+
+        # Log successful login
+        security_logger.info(
+            f"User Login - Email: {user.email}, Role: {user.role}, IP: {request.remote_addr}"
+        )
+
+        # Update log for successful login
+        if user.log:
+            user.log.previous_login_datetime = user.log.latest_login_datetime
+            user.log.previous_ip = user.log.latest_ip
+            user.log.latest_login_datetime = datetime.now()
+            user.log.latest_ip = request.remote_addr
+        else:
+            # Create a log if it doesn't exist (fallback)
+            user.create_log()
+
+        db.session.commit()
+
 
         login_user(user)
         flash('Successfully logged in!', 'success')

@@ -1,8 +1,8 @@
-from flask import Flask, url_for, redirect, flash, g, abort
+from flask import Flask, url_for, redirect, flash, g, abort, request
 from flask_admin.theme import Bootstrap4Theme
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, func
 from datetime import datetime
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
@@ -13,6 +13,9 @@ from flask_limiter.util import get_remote_address
 import pyotp
 from flask_login import LoginManager, current_user
 from functools import wraps
+import logging
+
+
 
 
 
@@ -52,6 +55,21 @@ login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "info"
 
 
+# Configure the logger
+security_logger = logging.getLogger('security_logger')
+security_logger.setLevel(logging.INFO)
+
+# File handler for logging
+file_handler = logging.FileHandler('security.log')
+file_handler.setLevel(logging.INFO)
+
+# Log formatter
+formatter = logging.Formatter('%(asctime)s - %(message)s')
+file_handler.setFormatter(formatter)
+
+# Add handler to the logger
+security_logger.addHandler(file_handler)
+
 # User Loader Function
 @login_manager.user_loader
 def load_user(user_id):
@@ -79,11 +97,11 @@ class Post(db.Model):
         self.userid = userid  # Assign user ID directly
 
 
-def update(self, title, body):
-    self.created = datetime.now()
-    self.title = title
-    self.body = body
-    db.session.commit()
+    def update(self, title, body):
+        self.created = datetime.now()
+        self.title = title
+        self.body = body
+        db.session.commit()
 
 
 class User(db.Model):
@@ -109,6 +127,9 @@ class User(db.Model):
 
     role = db.Column(db.String(20), nullable=False, default='end_user')
 
+    # Relationship with the Log model
+    log = db.relationship("Log", back_populates="user", uselist=False)
+
     def __init__(self, email, firstname, lastname, phone, password, mfa_key='', mfa_enabled=False, role='end_user'):
         self.email = email
         self.firstname = firstname
@@ -118,6 +139,12 @@ class User(db.Model):
         self.mfa_key = mfa_key or pyotp.random_base32()
         self.mfa_enabled = mfa_enabled
         self.role = role
+
+    def create_log(self):
+        # Create and add a new log for the user
+        new_log = Log(user_id=self.id)
+        db.session.add(new_log)
+        db.session.commit()
 
     # Flask-Login integration
     @property
@@ -148,15 +175,48 @@ class User(db.Model):
         return totp.verify(otp)
 
 
-def role_required(role):
-    def decorator(func):
+class Log(db.Model):
+    __tablename__ = 'logs'
+
+    # Log ID
+    id = db.Column(db.Integer, primary_key=True)
+
+    # User ID (foreign key)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+
+    # Registration and login timestamps
+    registration_datetime = db.Column(db.DateTime, nullable=False, default=func.now())
+    latest_login_datetime = db.Column(db.DateTime, nullable=True)
+    previous_login_datetime = db.Column(db.DateTime, nullable=True)
+
+    # Login IPs
+    latest_ip = db.Column(db.String(45), nullable=True)  # Supports IPv6
+    previous_ip = db.Column(db.String(45), nullable=True)
+
+    # Relationship with User model
+    user = db.relationship("User", back_populates="log", uselist=False)
+
+    def __init__(self, user_id):
+        self.user_id = user_id
+        self.registration_datetime = func.now()
+
+
+def role_required(required_role):
+    def wrapper(func):
         @wraps(func)
-        def wrapper(*args, **kwargs):
-            if not current_user.is_authenticated or current_user.role != role:
-                abort(403)  # Forbidden
+        def decorated_view(*args, **kwargs):
+            if current_user.role != required_role:
+                # Log unauthorized access attempt
+                security_logger.warning(
+                    f"Unauthorized Role Access Attempt - Email: {current_user.email}, "
+                    f"Role: {current_user.role}, URL: {request.url}, IP: {request.remote_addr}"
+                )
+                flash('You are not authorized to access this page.', 'danger')
+                return redirect(url_for('index'))
             return func(*args, **kwargs)
-        return wrapper
-    return decorator
+        return decorated_view
+    return wrapper
+
 
 # DATABASE ADMINISTRATOR
 class MainIndexLink(MenuLink):
@@ -171,6 +231,20 @@ class SecureModelView(ModelView):
         """
         if current_user.is_authenticated and current_user.role == 'db_admin':
             return True
+
+        # Check if the log message for this request has already been logged
+        if not getattr(g, "unauthorized_access_logged", False):
+            if current_user.is_authenticated:
+                security_logger.warning(
+                    f"Unauthorized Role Access Attempt - Email: {current_user.email}, "
+                    f"Role: {current_user.role}, URL: {request.url}, IP: {request.remote_addr}"
+                )
+            else:
+                security_logger.warning(
+                    f"Unauthorized Role Access Attempt - Unauthenticated User, "
+                    f"URL: {request.url}, IP: {request.remote_addr}"
+                )
+            g.unauthorized_access_logged = True  # Mark as logged
 
         # Only add the flash message once per request
         if not getattr(g, "flash_message_shown", False):
@@ -192,6 +266,8 @@ class SecureModelView(ModelView):
         else:
             # Redirect authenticated users without proper role to the posts page
             return redirect(url_for('posts.posts'))
+
+
 
 
 
