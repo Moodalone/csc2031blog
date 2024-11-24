@@ -19,6 +19,7 @@ def posts():
 
 
 @posts_bp.route('/create', methods=('GET', 'POST'))
+@login_required
 def create():
     form = PostForm()
 
@@ -36,6 +37,7 @@ def create():
 
 
 @posts_bp.route('/<int:id>/update', methods=('GET', 'POST'))
+@login_required
 def update(id):
 
     post_to_update = Post.query.filter_by(id=id).first()
@@ -57,6 +59,7 @@ def update(id):
     return render_template('posts/update.html', form=form)
 
 @posts_bp.route('/<int:id>/delete')
+@login_required
 def delete(id):
     Post.query.filter_by(id=id).delete()
     db.session.commit()

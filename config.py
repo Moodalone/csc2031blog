@@ -1,4 +1,4 @@
-from flask import Flask, url_for
+from flask import Flask, url_for, redirect, flash, g
 from flask_admin.theme import Bootstrap4Theme
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -11,7 +11,7 @@ import secrets
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import pyotp
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 
 app = Flask(__name__, template_folder='templates')
 
@@ -142,28 +142,31 @@ class User(db.Model):
 
 
 # DATABASE ADMINISTRATOR
-class MainIndexLink(MenuLink):
-    def get_url(self):
-        return url_for('index')
+class SecureModelView(ModelView):
+    def is_accessible(self):
+        # Restrict access to authenticated users
+        if current_user.is_authenticated:
+            return True
+        # Only add the flash message once per request using `g`
+        if not getattr(g, "flash_message_shown", False):
+            flash("You must log in to access the Admin Panel.", "danger")
+            g.flash_message_shown = True
+        return False
+
+    def inaccessible_callback(self, name, **kwargs):
+        # Redirect to login page if not accessible
+        return redirect(url_for('accounts.login'))
 
 
-class PostView(ModelView):
-    column_display_pk = True
-    column_hide_backrefs = False
-    column_list = ('id', 'userid', 'created', 'title', 'body', 'user')
-
-
-class UserView(ModelView):
-    column_display_pk = True  # optional, but I like to see the IDs in the list
-    column_hide_backrefs = False
-    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'posts')
-
-
+# Admin setup
 admin = Admin(app, name='DB Admin', theme=Bootstrap4Theme(fluid=True))
-admin._menu = admin._menu[1:]
-admin.add_link(MainIndexLink(name='Home Page'))
-admin.add_view(PostView(Post, db.session))
-admin.add_view(UserView(User, db.session))
+admin._menu = admin._menu[1:]  # Removes unnecessary default links
+
+# Use a static URL for the Home Page link
+admin.add_link(MenuLink(name='Home Page', category='', url='/'))
+
+admin.add_view(SecureModelView(Post, db.session))
+admin.add_view(SecureModelView(User, db.session))
 
 limiter = Limiter(
     key_func=get_remote_address,
