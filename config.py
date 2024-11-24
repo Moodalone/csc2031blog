@@ -55,6 +55,7 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 
+
 # DATABASE TABLES
 class Post(db.Model):
     __tablename__ = 'posts'
@@ -112,6 +113,7 @@ class User(db.Model):
         self.mfa_key = mfa_key or pyotp.random_base32()
         self.mfa_enabled = mfa_enabled
 
+
     # Flask-Login integration
     @property
     def is_authenticated(self):
@@ -142,15 +144,22 @@ class User(db.Model):
 
 
 # DATABASE ADMINISTRATOR
+class MainIndexLink(MenuLink):
+    def get_url(self):
+        return url_for('index')
+
+
 class SecureModelView(ModelView):
     def is_accessible(self):
         # Restrict access to authenticated users
         if current_user.is_authenticated:
             return True
-        # Only add the flash message once per request using `g`
+
+        # Only add the flash message once per request
         if not getattr(g, "flash_message_shown", False):
             flash("You must log in to access the Admin Panel.", "danger")
-            g.flash_message_shown = True
+            g.flash_message_shown = True  # Set the flag to avoid duplication
+
         return False
 
     def inaccessible_callback(self, name, **kwargs):
@@ -158,15 +167,25 @@ class SecureModelView(ModelView):
         return redirect(url_for('accounts.login'))
 
 
-# Admin setup
+class PostView(SecureModelView):
+    column_display_pk = True
+    column_hide_backrefs = False
+    column_list = ('id', 'userid', 'created', 'title', 'body', 'user')
+
+
+class UserView(SecureModelView):
+    column_display_pk = True  # optional, but I like to see the IDs in the list
+    column_hide_backrefs = False
+    column_list = ('id', 'email', 'password', 'firstname', 'lastname', 'phone', 'posts')
+
+
 admin = Admin(app, name='DB Admin', theme=Bootstrap4Theme(fluid=True))
 admin._menu = admin._menu[1:]  # Removes unnecessary default links
+admin.add_link(MainIndexLink(name='Home Page'))  # Home page link
+admin.add_view(PostView(Post, db.session))  # Post view for admin
+admin.add_view(UserView(User, db.session))  # User view for admin
 
-# Use a static URL for the Home Page link
-admin.add_link(MenuLink(name='Home Page', category='', url='/'))
 
-admin.add_view(SecureModelView(Post, db.session))
-admin.add_view(SecureModelView(User, db.session))
 
 limiter = Limiter(
     key_func=get_remote_address,

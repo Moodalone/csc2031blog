@@ -9,6 +9,11 @@ accounts_bp = Blueprint('accounts', __name__, template_folder='templates')
 
 @accounts_bp.route('/registration', methods=['GET', 'POST'])
 def registration():
+
+    if current_user.is_authenticated:
+        flash("You are already logged in.", "warning")
+        return redirect(url_for('posts.posts'))
+
     form = RegistrationForm()
     if form.validate_on_submit():
         # Check if the user already exists
@@ -25,17 +30,9 @@ def registration():
             password=form.password.data
         )
 
-        # Debug: Check the generated MFA key before committing
-        print(f"Generated MFA Key: {new_user.mfa_key}")
-
         # Add and commit the new user to the database
         db.session.add(new_user)
         db.session.commit()
-
-        # Debug: Check if the user has been successfully added
-        added_user = User.query.filter_by(email=form.email.data).first()
-        print(f"User added: {added_user.email if added_user else 'No user found'}")
-        print(f"MFA Key after commit: {added_user.mfa_key if added_user else 'No key found'}")
 
         # Redirect to MFA setup page with MFA key
         flash('Account Created. Please set up MFA before logging in.', category='success')
@@ -50,38 +47,32 @@ def mfa_setup():
     user = User.query.filter_by(mfa_key=mfa_key).first()
 
     if not user:
-        print("Debug: No user found with the provided MFA key")
         flash('Invalid MFA setup request.', 'danger')
         return redirect(url_for('accounts.registration'))
 
-    # Debug: User found, attempting to set mfa_enabled
-    print(f"Debug: User found for MFA setup with email {user.email}")
     user.mfa_enabled = True
 
     try:
         # Commit to the database
         db.session.add(user)  # Explicitly add the user object before committing
         db.session.commit()  # Attempt to commit the change to the database
-        print(f"Debug: Successfully set mfa_enabled to True for user {user.email}")
-    except Exception as e:
-        print(f"Debug: Failed to commit mfa_enabled update - {str(e)}")
+    except Exception:
         db.session.rollback()
-
-    # Verify if the mfa_enabled was really updated
-    verified_user = User.query.filter_by(email=user.email).first()
-    print(f"Debug: Verification - mfa_enabled value is {verified_user.mfa_enabled}")
 
     mfa_uri = user.get_totp_uri()
     return render_template('accounts/mfa_setup.html', mfa_key=mfa_key, mfa_uri=mfa_uri)
-
-
-
 
 
 @accounts_bp.route('/login', methods=['GET', 'POST'])
 @limiter.limit("20 per minute")
 def login():
     MAX_ATTEMPTS = 3
+
+    # Redirect authenticated users to the View Posts page
+    if current_user.is_authenticated:
+        flash("You are already logged in.", "info")
+        return redirect(url_for('posts.posts'))
+
     form = LoginForm()
 
     # Initialize session attempts if not already set
@@ -129,14 +120,11 @@ def logout():
     return redirect(url_for('accounts.login'))
 
 
-
-
 @accounts_bp.route('/unlock', methods=['GET'])
 def unlock():
     session['login_attempts'] = 0
     flash('Your account has been unlocked. Please try logging in again.', 'success')
     return redirect(url_for('accounts.login'))
-
 
 
 @accounts_bp.route('/account')
