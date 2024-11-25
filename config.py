@@ -16,22 +16,31 @@ from functools import wraps
 import logging
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+from dotenv import load_dotenv
+import os
 
-
-
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__, template_folder='templates')
 
 # SECRET KEY FOR FLASK FORMS
-app.config['SECRET_KEY'] = secrets.token_hex(16)
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
 # DATABASE CONFIGURATION
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///csc2031blog.db'
-app.config['SQLALCHEMY_ECHO'] = True
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
+app.config['SQLALCHEMY_ECHO'] = os.getenv('SQLALCHEMY_ECHO') == 'True'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = os.getenv('SQLALCHEMY_TRACK_MODIFICATIONS') == 'True'
 
 # Flask-Admin configuration for fluid layout
 app.config['FLASK_ADMIN_FLUID_LAYOUT'] = True
+
+
+# reCAPTCHA configuration
+app.config['RECAPTCHA_PUBLIC_KEY'] = os.getenv('RECAPTCHA_PUBLIC_KEY')
+app.config['RECAPTCHA_PRIVATE_KEY'] = os.getenv('RECAPTCHA_PRIVATE_KEY')
+app.config['RECAPTCHA_USE_SSL'] = os.getenv('RECAPTCHA_USE_SSL') == 'True'
+app.config['RECAPTCHA_OPTIONS'] = {'theme': os.getenv('RECAPTCHA_THEME', 'light')}
 
 metadata = MetaData(
     naming_convention={
@@ -304,7 +313,7 @@ admin.add_view(UserView(User, db.session))  # User view for admin
 
 limiter = Limiter(
     key_func=get_remote_address,
-    storage_uri="memory://",  # Replace with a persistent file path if needed
+    storage_uri=os.getenv('LIMITER_STORAGE_URI', 'memory://'),
     app=app,
     default_limits=["500 per day"]
 )
@@ -320,7 +329,4 @@ app.register_blueprint(posts_bp)
 app.register_blueprint(security_bp)
 
 # reCAPTCHA configuration
-app.config['RECAPTCHA_PUBLIC_KEY'] = '6LdgyVUqAAAAAOlpHkzRlx7dr2F0SYp3QTp5Mo96'
-app.config['RECAPTCHA_PRIVATE_KEY'] = '6LdgyVUqAAAAANmq8UrWlHqa4taLr7ZR8nJWh_Pd'
-app.config['RECAPTCHA_USE_SSL'] = False
-app.config['RECAPTCHA_OPTIONS'] = {'theme': 'light'}
+

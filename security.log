@@ -1,0 +1,77 @@
+2024-11-24 14:27:04,208 - User Registration - Email: ma7mad.alzzaa@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 14:37:54,569 - User Login - Email: ma7mad.alz@gmail.com, Role: db_admin, IP: 127.0.0.1
+2024-11-24 14:41:56,754 - Invalid Login Attempt - Email: swqxdwsdxqwd, Attempts: 1, IP: 127.0.0.1
+2024-11-24 14:46:48,665 - User Registration - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 14:47:27,953 - User Login - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 14:47:40,334 - Post Created - Title: hey, User: ma7mad55@gmail.com, IP: 127.0.0.1
+2024-11-24 14:50:19,410 - User Login - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 14:50:31,307 - Post Updated - Old Title: hey, New Title: hey, User: ma7mad55@gmail.com, IP: 127.0.0.1
+2024-11-24 14:50:37,282 - Post Deleted - Title: hey, User: ma7mad55@gmail.com, IP: 127.0.0.1
+2024-11-24 14:50:55,654 - Post Created - Title: 12ss, User: ma7mad55@gmail.com, IP: 127.0.0.1
+2024-11-24 14:51:00,380 - Post Deleted - Title: 12ss, User: ma7mad55@gmail.com, IP: 127.0.0.1
+2024-11-24 14:52:00,996 - Invalid Login Attempt - Email: qedqwx, Attempts: 1, IP: 127.0.0.1
+2024-11-24 14:52:14,103 - Invalid Login Attempt - Email: qdwsdx, Attempts: 2, IP: 127.0.0.1
+2024-11-24 14:52:19,824 - Invalid Login Attempt - Email: QWDXSW, Attempts: 3, IP: 127.0.0.1
+2024-11-24 14:54:08,771 - Invalid Login Attempt - Email: xaxasaq, Attempts: 1, IP: 127.0.0.1
+2024-11-24 14:54:18,207 - Invalid Login Attempt - Email: d, Attempts: 2, IP: 127.0.0.1
+2024-11-24 14:54:24,179 - Invalid Login Attempt - Email: dw, Attempts: 3, IP: 127.0.0.1
+2024-11-24 14:55:23,261 - Invalid Login Attempt - Email: asxawx, Attempts: 1, IP: 127.0.0.1
+2024-11-24 14:55:31,426 - Invalid Login Attempt - Email: qdwdqw, Attempts: 2, IP: 127.0.0.1
+2024-11-24 14:55:40,141 - Invalid Login Attempt - Email: QWDQWX, Attempts: 3, IP: 127.0.0.1
+2024-11-24 14:55:40,348 - Maximum Invalid Login Attempts Reached - Email: None, Attempts: 3, IP: 127.0.0.1
+2024-11-24 14:58:13,429 - User Login - Email: ma7mad.alz@gmail.com, Role: db_admin, IP: 127.0.0.1
+2024-11-24 14:58:23,423 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-24 14:58:35,771 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-24 14:58:37,214 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-24 14:58:52,836 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-24 14:58:59,382 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-24 14:59:45,588 - User Login - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 14:59:59,864 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-24 15:00:44,284 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-24 15:04:13,645 - User Login - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 15:04:15,767 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:04:15,767 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:04:28,609 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:04:28,610 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:04:41,442 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:04:41,443 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:06:15,754 - User Login - Email: ma7mad55@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-24 15:06:18,621 - Unauthorized Role Access Attempt - Email: ma7mad55@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:07:39,255 - User Login - Email: ma7mad.alza@gmail.com, Role: sec_admin, IP: 127.0.0.1
+2024-11-24 15:13:37,426 - Invalid Login Attempt - Email: ma7mad.alza@gmail.com, Attempts: 1, IP: 127.0.0.1
+2024-11-24 15:14:17,536 - User Login - Email: ma7mad.alza@gmail.com, Role: sec_admin, IP: 127.0.0.1
+2024-11-24 15:14:25,535 - Unauthorized Role Access Attempt - Email: ma7mad.alza@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-24 15:14:46,056 - Unauthorized Role Access Attempt - Email: ma7mad.alza@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-11-24 15:14:48,588 - Unauthorized Role Access Attempt - Email: ma7mad.alza@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 11:09:24,754 - User Login - Email: ma7mad.alz@gmail.com, Role: db_admin, IP: 127.0.0.1
+2024-11-25 11:09:51,610 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 11:09:53,814 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 11:09:54,901 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-11-25 11:09:55,669 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 11:10:15,363 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-11-25 11:10:29,395 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-11-25 11:10:33,585 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 11:10:34,423 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 11:14:09,001 - Invalid Login Attempt - Email: ma7mad.alzzaa@gmail.com, Attempts: 1, IP: 127.0.0.1
+2024-11-25 15:38:48,726 - User Registration - Email: m7amsd@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-25 15:46:38,262 - User Login - Email: ma7mad.alz@gmail.com, Role: db_admin, IP: 127.0.0.1
+2024-11-25 15:49:13,478 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:49:14,431 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-11-25 15:49:15,078 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 15:49:17,244 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-25 15:49:26,296 - Unauthorized Role Access Attempt - Email: ma7mad.alz@gmail.com, Role: db_admin, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:52:42,336 - Invalid Login Attempt - Email: ma7mad.alzzzaa@gmail.com, Attempts: 1, IP: 127.0.0.1
+2024-11-25 15:53:12,084 - User Login - Email: ma7mad.alzzaa@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-25 15:53:23,276 - Post Created - Title: hey, User: ma7mad.alzzaa@gmail.com, IP: 127.0.0.1
+2024-11-25 15:53:42,480 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:53:51,505 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:53:52,153 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:54:06,020 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-11-25 15:54:34,166 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: end_user, URL: http://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-11-25 15:57:32,125 - User Registration - Email: ma7mad.alzzzaaa, Role: end_user, IP: 127.0.0.1
+2024-11-25 15:58:17,132 - Invalid Login Attempt - Email: ma7mad.alzzzaaa@gmail.com, Attempts: 2, IP: 127.0.0.1
+2024-11-25 15:59:42,399 - Invalid Login Attempt - Email: ma7mad.alzzzaaa@gmail.com, Attempts: 3, IP: 127.0.0.1
+2024-11-25 15:59:42,594 - Maximum Invalid Login Attempts Reached - Email: None, Attempts: 3, IP: 127.0.0.1
+2024-11-25 16:00:29,222 - Invalid Login Attempt - Email: ma7mad.alzzzaaa@gmail.com, Attempts: 1, IP: 127.0.0.1
+2024-11-25 16:01:26,458 - User Login - Email: ma7mad.alzzzaaa, Role: end_user, IP: 127.0.0.1
+2024-11-25 16:48:49,400 - User Registration - Email: ma7mad.alzzzzz@gmail.com, Role: end_user, IP: 127.0.0.1
