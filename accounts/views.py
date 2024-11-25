@@ -29,8 +29,11 @@ def registration():
             firstname=form.firstname.data,
             lastname=form.lastname.data,
             phone=form.phone.data,
-            password=form.password.data
+            mfa_key=pyotp.random_base32()
         )
+
+        # Hash and set the user's password
+        new_user.set_password(form.password.data)
 
         # Add and commit the new user to the database
         db.session.add(new_user)
@@ -43,7 +46,6 @@ def registration():
         security_logger.info(
             f"User Registration - Email: {new_user.email}, Role: {new_user.role}, IP: {request.remote_addr}"
         )
-
 
         # Redirect to MFA setup page with MFA key
         flash('Account Created. Please set up MFA before logging in.', category='success')
@@ -139,7 +141,6 @@ def login():
             user.create_log()
 
         db.session.commit()
-
 
         login_user(user)
         flash('Successfully logged in!', 'success')

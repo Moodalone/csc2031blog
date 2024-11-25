@@ -14,7 +14,8 @@ import pyotp
 from flask_login import LoginManager, current_user
 from functools import wraps
 import logging
-
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 
 
 
@@ -70,6 +71,9 @@ file_handler.setFormatter(formatter)
 # Add handler to the logger
 security_logger.addHandler(file_handler)
 
+
+password_hasher = PasswordHasher()
+
 # User Loader Function
 @login_manager.user_loader
 def load_user(user_id):
@@ -111,7 +115,7 @@ class User(db.Model):
 
     # User authentication information
     email = db.Column(db.String(100), nullable=False, unique=True)
-    password = db.Column(db.String(100), nullable=False)
+    password = db.Column(db.String(250), nullable=False)
 
     # User information
     firstname = db.Column(db.String(100), nullable=False)
@@ -130,12 +134,11 @@ class User(db.Model):
     # Relationship with the Log model
     log = db.relationship("Log", back_populates="user", uselist=False)
 
-    def __init__(self, email, firstname, lastname, phone, password, mfa_key='', mfa_enabled=False, role='end_user'):
+    def __init__(self, email, firstname, lastname, phone, mfa_key='', mfa_enabled=False, role='end_user'):
         self.email = email
         self.firstname = firstname
         self.lastname = lastname
         self.phone = phone
-        self.password = password
         self.mfa_key = mfa_key or pyotp.random_base32()
         self.mfa_enabled = mfa_enabled
         self.role = role
@@ -162,9 +165,17 @@ class User(db.Model):
     def get_id(self):
         return str(self.id)  # Flask-Login requires the ID to be a string
 
+
+    def set_password(self, plaintext_password):
+        self.password = password_hasher.hash(plaintext_password)
+
+
     # Password verification
-    def verify_password(self, password):
-        return self.password == password  # Replace with proper password hashing in production
+    def verify_password(self, plaintext_password):
+        try:
+            return password_hasher.verify(self.password, plaintext_password)
+        except VerifyMismatchError:
+            return False
 
     # MFA methods
     def get_totp_uri(self):
