@@ -4,24 +4,3 @@
 # Ignore environment variables
 .env
 
-# Ignore unnecessary system files
-.DS_Store
-
-# Ignore compiled and cached Python files
-__pycache__/
-*.pyc
-
-# Ignore virtual environments
-.venv/
-
-# Ignore SQLite database
-csc2031blog.db
-
-# Ignore Flask instance folder
-instance/
-
-# Ignore migration files
-migrations/
-
-# Ignore security logs
-security.log
