@@ -17,6 +17,11 @@ def admin_dashboard():
     return "Welcome to the admin dashboard!"
 
 
+
+@app.errorhandler(403)
+def forbidden_error(error):
+    return render_template('errors/403.html', error=error), 403
+
 # Error handler for 400 - Bad Request
 @app.errorhandler(400)
 def bad_request_error(error):
@@ -31,6 +36,9 @@ def not_found_error(error):
 @app.errorhandler(500)
 def internal_server_error(error):
     return render_template('errors/500.html'), 500
+
+
+print("SQLALCHEMY_DATABASE_URI:", app.config['SQLALCHEMY_DATABASE_URI'])
 
 
 if __name__ == '__main__':

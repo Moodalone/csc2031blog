@@ -18,6 +18,10 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from dotenv import load_dotenv
 import os
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+from werkzeug.exceptions import Forbidden
+
 
 # Load environment variables from .env file
 load_dotenv()
@@ -55,6 +59,14 @@ metadata = MetaData(
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
 
+# Enable SQLite foreign key constraints
+@event.listens_for(Engine, "connect")
+def set_sqlite_pragma(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
 # Initialize Login Manager
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -82,6 +94,8 @@ security_logger.addHandler(file_handler)
 
 
 password_hasher = PasswordHasher()
+
+
 
 # User Loader Function
 @login_manager.user_loader
@@ -141,7 +155,13 @@ class User(db.Model):
     role = db.Column(db.String(20), nullable=False, default='end_user')
 
     # Relationship with the Log model
-    log = db.relationship("Log", back_populates="user", uselist=False)
+    # Relationship with the Log model
+    log = db.relationship(
+        "Log",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False
+    )
 
     def __init__(self, email, firstname, lastname, phone, mfa_key='', mfa_enabled=False, role='end_user'):
         self.email = email
@@ -198,41 +218,40 @@ class User(db.Model):
 class Log(db.Model):
     __tablename__ = 'logs'
 
-    # Log ID
     id = db.Column(db.Integer, primary_key=True)
-
-    # User ID (foreign key)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-
-    # Registration and login timestamps
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     registration_datetime = db.Column(db.DateTime, nullable=False, default=func.now())
     latest_login_datetime = db.Column(db.DateTime, nullable=True)
     previous_login_datetime = db.Column(db.DateTime, nullable=True)
-
-    # Login IPs
-    latest_ip = db.Column(db.String(45), nullable=True)  # Supports IPv6
+    latest_ip = db.Column(db.String(45), nullable=True)
     previous_ip = db.Column(db.String(45), nullable=True)
 
-    # Relationship with User model
-    user = db.relationship("User", back_populates="log", uselist=False)
+    # Relationship to the User model
+    user = db.relationship(
+        "User",
+        back_populates="log",
+        cascade="all, delete-orphan",  # Ensure cascading deletes
+        single_parent=True            # Enforce single ownership of the log
+    )
 
     def __init__(self, user_id):
         self.user_id = user_id
         self.registration_datetime = func.now()
 
 
+
 def role_required(required_role):
     def wrapper(func):
         @wraps(func)
         def decorated_view(*args, **kwargs):
-            if current_user.role != required_role:
+            if not current_user.is_authenticated or current_user.role != required_role:
                 # Log unauthorized access attempt
                 security_logger.warning(
-                    f"Unauthorized Role Access Attempt - Email: {current_user.email}, "
-                    f"Role: {current_user.role}, URL: {request.url}, IP: {request.remote_addr}"
+                    f"Unauthorized Role Access Attempt - Email: {getattr(current_user, 'email', 'Unauthenticated')}, "
+                    f"Role: {getattr(current_user, 'role', 'None')}, URL: {request.url}, IP: {request.remote_addr}"
                 )
-                flash('You are not authorized to access this page.', 'danger')
-                return redirect(url_for('index'))
+                # Raise a Forbidden error (403)
+                raise Forbidden(description="You do not have the required role to access this page.")
             return func(*args, **kwargs)
         return decorated_view
     return wrapper
