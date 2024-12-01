@@ -1,5 +1,6 @@
-from config import app, role_required
-from flask import render_template, abort
+from config import app, role_required, detect_attacks
+from flask import render_template, request, redirect, flash, url_for
+
 
 
 @app.route('/')
@@ -38,7 +39,17 @@ def internal_server_error(error):
     return render_template('errors/500.html'), 500
 
 
-print("SQLALCHEMY_DATABASE_URI:", app.config['SQLALCHEMY_DATABASE_URI'])
+@app.before_request
+def apply_firewall_rules():
+    attack_type = detect_attacks()
+    if attack_type:
+        flash(f"Attack detected: {attack_type}", "danger")
+        return redirect(url_for('attack_detected', attack_type=attack_type))
+
+@app.route('/attack_detected')
+def attack_detected():
+    attack_type = request.args.get('attack_type', 'Unknown Attack')
+    return render_template('errors/attack_detected.html', attack_type=attack_type)
 
 
 if __name__ == '__main__':

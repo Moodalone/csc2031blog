@@ -1,4 +1,4 @@
-from flask import Flask, url_for, redirect, flash, g, abort, request
+from flask import Flask, url_for, redirect, flash, g, request
 from flask_admin.theme import Bootstrap4Theme
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -7,7 +7,6 @@ from datetime import datetime
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.menu import MenuLink
-import secrets
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import pyotp
@@ -21,7 +20,7 @@ import os
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from werkzeug.exceptions import Forbidden
-
+from urllib.parse import unquote
 
 # Load environment variables from .env file
 load_dotenv()
@@ -58,6 +57,41 @@ metadata = MetaData(
 
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
+
+
+
+# Define attack indicators
+SQL_INJECTION_INDICATORS = ["union", "select", "insert", "delete", "update", "drop", "alter"]
+XSS_INDICATORS = ["<script>", "<iframe>"]
+PATH_TRAVERSAL_INDICATORS = ["../", ".."]
+
+def detect_attacks():
+    query_string = unquote(request.query_string.decode('utf-8').lower())
+    data = unquote(request.get_data(as_text=True).lower())
+
+    # Debugging: Log the query string and data
+    print(f"DEBUG: Query String: {query_string}")
+    print(f"DEBUG: Request Data: {data}")
+
+    # Check for SQL Injection indicators
+    for keyword in SQL_INJECTION_INDICATORS:
+        if keyword in query_string or keyword in data:
+            return "SQL Injection"
+
+    # Check for XSS indicators
+    for keyword in XSS_INDICATORS:
+        if keyword in query_string or keyword in data:
+            return "Cross-Site Scripting (XSS)"
+
+    # Check for Path Traversal indicators
+    for keyword in PATH_TRAVERSAL_INDICATORS:
+        if keyword in query_string or keyword in data:
+            return "Path Traversal"
+
+    return None
+
+
+
 
 # Enable SQLite foreign key constraints
 @event.listens_for(Engine, "connect")

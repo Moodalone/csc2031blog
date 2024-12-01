@@ -124,3 +124,10 @@
 2024-11-27 21:07:39,910 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/admin/, IP: 127.0.0.1
 2024-11-27 21:07:44,155 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/create, IP: 127.0.0.1
 2024-11-27 21:07:44,688 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: sec_admin, URL: http://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-11-29 23:20:58,250 - Invalid Login Attempt - Email: ma7mad@gmail.com, Attempts: 2, IP: 127.0.0.1
+2024-11-29 23:22:43,304 - User Registration - Email: rana.ttm@hotmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-29 23:23:55,030 - Invalid Login Attempt - Email: rana.ttm@hotmail.com, Attempts: 3, IP: 127.0.0.1
+2024-11-29 23:23:55,041 - Maximum Invalid Login Attempts Reached - Email: None, Attempts: 3, IP: 127.0.0.1
+2024-11-30 02:24:37,167 - Invalid Login Attempt - Email: rana.ttm@hotmail.com, Attempts: 1, IP: 127.0.0.1
+2024-11-30 02:25:36,054 - User Login - Email: rana.ttm@hotmail.com, Role: end_user, IP: 127.0.0.1
+2024-11-30 02:25:46,350 - Post Created - Title: hi, User: rana.ttm@hotmail.com, IP: 127.0.0.1
