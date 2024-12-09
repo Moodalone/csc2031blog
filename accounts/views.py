@@ -149,7 +149,7 @@ def login():
         if user.role == 'end_user':
             return redirect(url_for('posts.posts'))
         elif user.role == 'db_admin':
-            return redirect(url_for('admin.index'))
+            return redirect(f"https://{request.host}/admin")
         elif user.role == 'sec_admin':
             return redirect(url_for('security.security'))
 

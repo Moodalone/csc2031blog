@@ -53,4 +53,5 @@ def attack_detected():
 
 
 if __name__ == '__main__':
-    app.run()
+    context = ('ssl/certificate.crt', 'ssl/private.key')  # Path to SSL certificate and private key
+    app.run(ssl_context=context, host='0.0.0.0', port=5000)  # Enable HTTPS

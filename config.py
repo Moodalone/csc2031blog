@@ -21,6 +21,7 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from werkzeug.exceptions import Forbidden
 from urllib.parse import unquote
+from flask_talisman import Talisman
 
 # Load environment variables from .env file
 load_dotenv()
@@ -129,6 +130,31 @@ security_logger.addHandler(file_handler)
 
 password_hasher = PasswordHasher()
 
+csp = {
+    'default-src': [
+        '\'self\'',
+        'https://cdnjs.cloudflare.com',
+        'https://fonts.googleapis.com',
+        'https://fonts.gstatic.com',
+    ],
+    'script-src': [
+        '\'self\'',
+        '\'unsafe-inline\'',
+        'https://cdnjs.cloudflare.com',
+    ],
+    'style-src': [
+        '\'self\'',
+        '\'unsafe-inline\'',
+        'https://fonts.googleapis.com',
+    ],
+    'font-src': [
+        '\'self\'',
+        'https://fonts.gstatic.com',
+    ]
+}
+
+# Apply Talisman with CSP
+Talisman(app, content_security_policy=csp)
 
 
 # User Loader Function
@@ -294,7 +320,7 @@ def role_required(required_role):
 # DATABASE ADMINISTRATOR
 class MainIndexLink(MenuLink):
     def get_url(self):
-        return url_for('index')
+        return f"https://{request.host}/"
 
 
 class SecureModelView(ModelView):
