@@ -220,3 +220,18 @@
 2024-12-09 11:33:23,785 - User Login - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, IP: 172.20.10.4
 2024-12-09 12:47:15,188 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, URL: https://127.0.0.1:5000/create, IP: 127.0.0.1
 2024-12-09 12:47:16,854 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, URL: https://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-12-09 15:31:00,242 - User Registration - Email: ma7maddd@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-12-09 15:33:24,860 - User Registration - Email: mmmmm@gmail.ccom, Role: end_user, IP: 127.0.0.1
+2024-12-09 15:35:55,661 - User Registration - Email: ccdcdd@gmail.com, Role: end_user, IP: 127.0.0.1
+2024-12-09 15:36:59,334 - User Login - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, IP: 127.0.0.1
+2024-12-09 15:37:10,481 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, URL: https://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-12-09 15:37:11,381 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, URL: https://127.0.0.1:5000/create, IP: 127.0.0.1
+2024-12-09 15:37:11,908 - Unauthorized Role Access Attempt - Email: ma7mad.alzzaa@gmail.com, Role: db_admin, URL: https://127.0.0.1:5000/posts, IP: 127.0.0.1
+2024-12-09 15:38:04,119 - User Login - Email: rana.ttm@hotmail.com, Role: end_user, IP: 127.0.0.1
+2024-12-09 15:38:13,942 - Post Created - Title: dddd, User: rana.ttm@hotmail.com, IP: 127.0.0.1
+2024-12-09 15:38:17,472 - Unauthorized Role Access Attempt - Email: rana.ttm@hotmail.com, Role: end_user, URL: https://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-12-09 15:38:18,458 - Unauthorized Role Access Attempt - Email: rana.ttm@hotmail.com, Role: end_user, URL: https://127.0.0.1:5000/admin/, IP: 127.0.0.1
+2024-12-09 15:38:31,220 - Unauthorized Role Access Attempt - Email: rana.ttm@hotmail.com, Role: end_user, URL: https://127.0.0.1:5000/security, IP: 127.0.0.1
+2024-12-09 15:39:18,551 - Post Created - Title: السلام عليكم, User: rana.ttm@hotmail.com, IP: 127.0.0.1
+2024-12-09 15:39:24,837 - Post Updated - Old Title: السلام عليكم, New Title: السلام عليكم, User: rana.ttm@hotmail.com, IP: 127.0.0.1
+2024-12-09 15:39:26,589 - Post Deleted - Title: dddd, User: rana.ttm@hotmail.com, IP: 127.0.0.1

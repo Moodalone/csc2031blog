@@ -13,17 +13,17 @@
             {% endfor %}
             <!-- Email Input -->
             <div class="form-group">
-                {{ form.email.label }}<span style="color: red">*</span>
+                {{ form.email.label }}<span class="text-danger">*</span>
                 {{ form.email(class='form-control', placeholder='Enter your email') }}
             </div>
             <!-- Password Input -->
             <div class="form-group">
-                {{ form.password.label }}<span style="color: red">*</span>
+                {{ form.password.label }}<span class="text-danger">*</span>
                 {{ form.password(class='form-control', placeholder='Enter your password') }}
             </div>
             <!-- MFA PIN Input -->
             <div class="form-group">
-                {{ form.mfa_pin.label }}<span style="color: red">*</span>
+                {{ form.mfa_pin.label }}<span class="text-danger">*</span>
                 {{ form.mfa_pin(class='form-control', placeholder='Enter MFA PIN (if enabled)') }}
             </div>
             <!-- reCAPTCHA Input -->
@@ -44,4 +44,3 @@
     </form>
 </div>
 {% endblock %}
-

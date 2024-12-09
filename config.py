@@ -28,6 +28,28 @@ load_dotenv()
 
 app = Flask(__name__, template_folder='templates')
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com https://www.recaptcha.net; "
+        "img-src 'self' data: https://www.google.com https://www.gstatic.com https://api.qrserver.com; "
+        "frame-src 'self' https://www.google.com https://www.recaptcha.net; "
+        "connect-src 'self' https://www.recaptcha.net; "
+    )
+    response.headers['Strict-Transport-Security'] = 'max-age=31556926; includeSubDomains'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    return response
+
+
+
+
+
+
 # SECRET KEY FOR FLASK FORMS
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 
@@ -58,6 +80,11 @@ metadata = MetaData(
 
 db = SQLAlchemy(app, metadata=metadata)
 migrate = Migrate(app, db)
+
+
+
+
+
 
 
 

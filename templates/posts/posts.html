@@ -2,11 +2,11 @@
 
 {% block content %}
 <div class="container">
-    <h1>Posts</h1>
+    <h1 class="text-center">Posts</h1>
     <div class="p-2 row">
         <div class="col-2"></div>
         <div class="col-8">
-            <div class="p-2 bg-light border border-primary" style="text-align: left">
+            <div class="p-2 bg-light border border-primary text-left">
 
                 <!-- Flash Messages -->
                 <div>
@@ -31,8 +31,8 @@
                     </div>
                     <div class="card-body">{{ post.body }}</div>
                     <div class="card-footer">
-                        <a href="{{ url_for('posts.update', id=post.id) }}">Update</a>
-                        <a href="{{ url_for('posts.delete', id=post.id) }}">Delete</a>
+                        <a href="{{ url_for('posts.update', id=post.id) }}" class="btn btn-link">Update</a>
+                        <a href="{{ url_for('posts.delete', id=post.id) }}" class="btn btn-link text-danger">Delete</a>
                     </div>
                 </div>
                 <br>

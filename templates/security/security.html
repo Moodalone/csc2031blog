@@ -2,19 +2,19 @@
 
 {% block content %}
 <div class="container">
-    <h1>Security Logs</h1>
+    <h1 class="my-4 text-center">Security Logs</h1>
 
     {% if logs %}
-        <table class="table table-striped table-bordered">
-            <thead>
+        <table class="table table-striped table-bordered table-hover">
+            <thead class="thead-dark">
                 <tr>
-                    <th>User ID</th>
-                    <th>Email</th>
-                    <th>Registration Date</th>
-                    <th>Latest Login Date</th>
-                    <th>Previous Login Date</th>
-                    <th>Latest IP</th>
-                    <th>Previous IP</th>
+                    <th scope="col">User ID</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Registration Date</th>
+                    <th scope="col">Latest Login Date</th>
+                    <th scope="col">Previous Login Date</th>
+                    <th scope="col">Latest IP</th>
+                    <th scope="col">Previous IP</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,7 +32,7 @@
             </tbody>
         </table>
     {% else %}
-        <div class="alert alert-warning">
+        <div class="alert alert-warning text-center">
             <p>No logs available.</p>
         </div>
     {% endif %}
